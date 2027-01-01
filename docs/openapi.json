@@ -1,0 +1,431 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CareerMatch AI",
+    "description": "Compare one anonymized CV with job descriptions. Scores describe text alignment only. In Azure mode matching sends text to Azure OpenAI.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Health",
+        "description": "Check local service status without sending requests to Azure.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Jobs",
+        "description": "Browse the synthetic job catalog.",
+        "operationId": "jobs_v1_jobs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Job"
+                  },
+                  "type": "array",
+                  "title": "Response Jobs V1 Jobs Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/skills": {
+      "post": {
+        "tags": [
+          "Career planning"
+        ],
+        "summary": "Skills",
+        "description": "Find mentions from the built-in skill vocabulary locally.",
+        "operationId": "skills_v1_skills_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Skills V1 Skills Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/match": {
+      "post": {
+        "tags": [
+          "Career planning"
+        ],
+        "summary": "Match",
+        "description": "Rank jobs for one CV. Custom jobs replace the built-in catalog.",
+        "operationId": "match_v1_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              },
+              "examples": {
+                "catalog": {
+                  "summary": "Explore eight sample jobs",
+                  "value": {
+                    "cv_text": "Built multilingual NLP services in Python with scikit-learn and FastAPI. Deployed text classification models and document clustering using Docker.",
+                    "top_k": 3
+                  }
+                },
+                "custom": {
+                  "summary": "Compare a custom job",
+                  "value": {
+                    "cv_text": "Built multilingual NLP services in Python with scikit-learn and FastAPI. Deployed text classification models and document clustering using Docker.",
+                    "jobs": [
+                      {
+                        "id": "role-1",
+                        "title": "Search Engineer",
+                        "description": "Build semantic search APIs for technical documents.",
+                        "skills": [
+                          "Python",
+                          "FastAPI",
+                          "Azure AI Search"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid Azure response or request rejected"
+          },
+          "503": {
+            "description": "Configuration or rate limit issue"
+          },
+          "504": {
+            "description": "Azure timeout"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Job": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,48}$",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 15,
+            "title": "Description"
+          },
+          "skills": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Skills"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "skills"
+        ],
+        "title": "Job"
+      },
+      "Match": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "skill_coverage": {
+            "type": "number",
+            "title": "Skill Coverage"
+          },
+          "text_similarity": {
+            "type": "number",
+            "title": "Text Similarity"
+          },
+          "matched_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Skills"
+          },
+          "unmentioned_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unmentioned Skills"
+          },
+          "next_step": {
+            "type": "string",
+            "title": "Next Step"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "score",
+          "skill_coverage",
+          "text_similarity",
+          "matched_skills",
+          "unmentioned_skills",
+          "next_step"
+        ],
+        "title": "Match"
+      },
+      "Profile": {
+        "properties": {
+          "cv_text": {
+            "type": "string",
+            "maxLength": 6000,
+            "minLength": 15,
+            "title": "Cv Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cv_text"
+        ],
+        "title": "Profile"
+      },
+      "Query": {
+        "properties": {
+          "cv_text": {
+            "type": "string",
+            "maxLength": 6000,
+            "minLength": 15,
+            "title": "Cv Text"
+          },
+          "jobs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Job"
+                },
+                "type": "array",
+                "maxItems": 20,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jobs"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 3
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cv_text"
+        ],
+        "title": "Query"
+      },
+      "Ranking": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "local",
+              "azure"
+            ],
+            "title": "Provider"
+          },
+          "jobs_compared": {
+            "type": "integer",
+            "title": "Jobs Compared"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/Match"
+            },
+            "type": "array",
+            "title": "Matches"
+          },
+          "recurring_gaps": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Recurring Gaps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provider",
+          "jobs_compared",
+          "matches",
+          "recurring_gaps"
+        ],
+        "title": "Ranking"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

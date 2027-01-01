@@ -1,0 +1,58 @@
+{
+  "provider": "local",
+  "jobs_compared": 8,
+  "matches": [
+    {
+      "id": "nlp",
+      "title": "NLP Engineer",
+      "score": 76.79,
+      "skill_coverage": 0.8,
+      "text_similarity": 0.7083,
+      "matched_skills": [
+        "Python",
+        "NLP",
+        "scikit-learn",
+        "FastAPI"
+      ],
+      "unmentioned_skills": [
+        "Transformers"
+      ],
+      "next_step": "Review Transformers. If you have used it, describe a specific outcome. Otherwise, try a small project with it."
+    },
+    {
+      "id": "backend",
+      "title": "Backend Engineer",
+      "score": 45.86,
+      "skill_coverage": 0.6,
+      "text_similarity": 0.1959,
+      "matched_skills": [
+        "Python",
+        "FastAPI",
+        "Docker"
+      ],
+      "unmentioned_skills": [
+        "PostgreSQL",
+        "pytest"
+      ],
+      "next_step": "Review PostgreSQL. If you have used it, describe a specific outcome. Otherwise, try a small project with it."
+    },
+    {
+      "id": "mlops",
+      "title": "MLOps Engineer",
+      "score": 33.64,
+      "skill_coverage": 0.4,
+      "text_similarity": 0.2182,
+      "matched_skills": [
+        "Python",
+        "Docker"
+      ],
+      "unmentioned_skills": [
+        "Kubernetes",
+        "MLflow",
+        "CI/CD"
+      ],
+      "next_step": "Review Kubernetes. If you have used it, describe a specific outcome. Otherwise, try a small project with it."
+    }
+  ],
+  "recurring_gaps": {}
+}

@@ -1,0 +1,10 @@
+[
+  {"id":"nlp","title":"NLP Engineer","description":"Build text classification models, multilingual search and document clustering services.","skills":["Python","NLP","scikit-learn","Transformers","FastAPI"]},
+  {"id":"genai","title":"Generative AI Engineer","description":"Build retrieval augmented generation pipelines for enterprise knowledge search and evaluate grounded responses.","skills":["Python","Azure OpenAI","RAG","FastAPI","Azure AI Search"]},
+  {"id":"backend","title":"Backend Engineer","description":"Implement REST APIs and transactional services with database migrations and automated tests.","skills":["Python","FastAPI","PostgreSQL","Docker","pytest"]},
+  {"id":"data","title":"Data Engineer","description":"Develop batch data pipelines and scalable lakehouse transformations for analytics.","skills":["SQL","PySpark","Databricks","Azure Data Factory","Python"]},
+  {"id":"bi","title":"Business Intelligence Analyst","description":"Prepare sales dashboards, visualizations and business metrics for stakeholders.","skills":["Power BI","DAX","SQL","Excel"]},
+  {"id":"mlops","title":"MLOps Engineer","description":"Deploy models and monitor machine learning services with container infrastructure and continuous delivery.","skills":["Python","Docker","Kubernetes","MLflow","CI/CD"]},
+  {"id":"cloud","title":"Cloud Platform Engineer","description":"Automate Azure infrastructure provisioning, networking and release pipelines.","skills":["Azure","Terraform","Azure DevOps","Kubernetes","PowerShell"]},
+  {"id":"science","title":"Data Scientist","description":"Design experiments and forecast demand using statistical models and predictive analytics.","skills":["Python","pandas","scikit-learn","SQL","Statistics"]}
+]

@@ -1,0 +1,15 @@
+{
+  "cv_text": "Built multilingual NLP services in Python with scikit-learn and FastAPI. Deployed text classification models and document clustering using Docker.",
+  "jobs": [
+    {
+      "id": "role-1",
+      "title": "Search Engineer",
+      "description": "Build semantic search APIs for technical documents.",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "Azure AI Search"
+      ]
+    }
+  ]
+}
